@@ -114,3 +114,27 @@ export function followGroundAfterEase(map: MLMap) {
     map.triggerRepaint();
   });
 }
+
+/**
+ * Keeps HTML markers and labels on the ground the map is drawing.
+ *
+ * Markers are placed on "move" events, but in 3D MapLibre 5.24 also changes the camera without one:
+ * every frame it puts the camera's reference height back on the ground under the centre (which shifts as
+ * terrain tiles of another zoom level arrive), and followGroundAfterEase re-seats the centre after a pinch
+ * or wheel zoom. The canvas is redrawn from the new camera while the markers keep their old places, so after
+ * a zoom the labels sat tens of pixels off their ground until the next pan. When a frame is drawn from a
+ * camera no "move" has announced, this announces it.
+ */
+export function keepMarkersOnGround(map: MLMap) {
+  const camera = () => {
+    const t = map.transform;
+    return `${t.zoom}|${t.center.lng}|${t.center.lat}|${t.pitch}|${t.bearing}|${t.elevation}`;
+  };
+  let announced = camera();
+  map.on("move", () => (announced = camera()));
+  map.on("render", () => {
+    if (!map.terrain || camera() === announced) return;
+    announced = camera();
+    map.fire("move");
+  });
+}
