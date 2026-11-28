@@ -48,7 +48,7 @@ export function SiteHeader() {
 const minus = (s: string) => s.replace(/-/g, "−");
 
 /** A small tile holding one figure over its label. */
-export const FACT_TILE = "sunk flex min-w-0 flex-col-reverse rounded-lg px-2.5 py-1.5 shadow-lip inset-shadow-sunk";
+export const FACT_TILE = "sunk flex min-w-0 flex-col-reverse rounded-md px-2.5 py-1.5 shadow-lip inset-shadow-sunk";
 
 /**
  * Where the site is, how big it is and the conditions a walk has to plan around. Opens the Explore tab.

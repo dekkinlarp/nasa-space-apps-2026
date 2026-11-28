@@ -27,7 +27,7 @@ function Segmented<T extends string>({
       // Single choice: pressing the picked option again keeps it, rather than leaving none.
       onValueChange={(v: string[]) => v[0] != null && onValueChange(v[0] as T)}
       spacing={0.5}
-      className={cn("sunk relative rounded-lg p-[3px] shadow-lip inset-shadow-sunk", className)}
+      className={cn("sunk relative rounded-md p-[3px] shadow-lip inset-shadow-sunk", className)}
     >
       <SlidingThumb />
       {options.map((o) => (
@@ -37,7 +37,7 @@ function Segmented<T extends string>({
           disabled={o.disabled}
           className={cn(
             // The fill behind the picked option is the sliding thumb, so the option itself stays clear.
-            "relative h-[26px] min-w-0 rounded-md px-3 font-mono text-xs tracking-[0.1em] text-muted-foreground uppercase transition-colors coarse:h-9 hover:bg-transparent hover:text-foreground aria-pressed:bg-transparent aria-pressed:text-signal aria-pressed:hover:text-signal",
+            "relative h-[26px] min-w-0 rounded-sm px-3 font-mono text-xs tracking-[0.1em] text-muted-foreground uppercase transition-colors coarse:h-9 hover:bg-transparent hover:text-foreground aria-pressed:bg-transparent aria-pressed:text-signal aria-pressed:hover:text-signal",
             itemClassName,
           )}
         >

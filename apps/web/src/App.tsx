@@ -51,22 +51,20 @@ const SHELL =
 /** Phones and short landscape screens give the profile's room to the open sheet. */
 const SHELL_OPEN =
   "sheet-open [--sheet-h:0px] [--stage-left:calc(var(--side-w)+var(--gap)*2)] sheet:[--sheet-h:46dvh] phone:[--dock:0px]! phone:[--sheet-h:50dvh] squat:[--dock:0px]! squat:[--sheet-h:56dvh]";
-/** Folded, the sheet is its grabber, tab bar and status bar. */
-const SHELL_CLOSED = "sheet-closed [--sheet-h:0px] [--stage-left:var(--gap)] sheet:[--sheet-h:calc(var(--sheet-peek)+var(--foot))]";
+/** Folded, the sheet is only its grabber (plus the device's bottom inset): the tabs and the status bar go with it. */
+const SHELL_CLOSED = "sheet-closed [--sheet-h:0px] [--stage-left:var(--gap)] sheet:[--sheet-h:calc(var(--sheet-peek)+env(safe-area-inset-bottom,0px))]";
 /** Pulled all the way up, the sheet leaves a strip of map at the top; the floating controls step aside. */
 const SHELL_FULL = "sheet-full sheet:[--sheet-h:calc(100dvh-64px)]!";
-/** Height of the status bar. On the bottom-sheet layout it is the sheet's last row, so the folded sheet is this much taller. Keep in step with --status-h in index.css. */
-const STATUS_H = 32;
-/** Height of the folded sheet. Touch screens get taller tabs, so a taller fold. Keep in step with --sheet-peek in index.css. */
-const sheetPeek = () => (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches ? 84 : 76);
+/** Height of the folded sheet: its grabber, a little taller on touch screens. Keep in step with --sheet-peek in index.css. */
+const sheetPeek = () => (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches ? 32 : 28);
 
-/** The side panel leaves and returns by the left edge; under 860 px it is a bottom sheet that folds to its tab bar.
+/** The side panel leaves and returns by the left edge; under 860 px it is a bottom sheet that folds to its grabber.
     It does not clip its overflow: in Chrome a rounded overflow clip stops the masks on the edge blur's layers
     from applying, and each strip then renders as one solid frosted block. Nothing in it needs the clip.
     The sheet keeps the same gap from the left and right edges as the other panels and sits flush on the bottom edge; the status bar is its last row. */
 const SIDE =
   panelVariants({ size: "thick" }) +
-  " shadow-none glass-host absolute! top-[max(var(--gap),env(safe-area-inset-top))] bottom-(--gap) left-[max(var(--gap),env(safe-area-inset-left))] z-3 min-h-0 w-(--side-w) gap-0 [transition:translate_var(--panel-ms)_var(--spring),visibility_0s] sheet:top-auto sheet:right-[max(var(--gap),env(safe-area-inset-right))] sheet:bottom-0 sheet:h-(--sheet-h) sheet:w-auto sheet:rounded-t-3xl sheet:rounded-b-none sheet:border-b-0 sheet:[transition:height_var(--panel-ms)_var(--spring)]";
+  " shadow-none glass-host absolute! top-[max(var(--gap),env(safe-area-inset-top))] bottom-(--gap) left-[max(var(--gap),env(safe-area-inset-left))] z-3 min-h-0 w-(--side-w) gap-0 [transition:translate_var(--panel-ms)_var(--spring),visibility_0s] sheet:top-auto sheet:right-[max(var(--gap),env(safe-area-inset-right))] sheet:bottom-0 sheet:h-(--sheet-h) sheet:w-auto sheet:rounded-t-lg sheet:rounded-b-none sheet:border-b-0 sheet:[transition:height_var(--panel-ms)_var(--spring)]";
 /** Hidden, the panel stops with its right edge on the window's edge: the same distance its handle travels, so the two stay joined all the way. */
 const SIDE_CLOSED = "wide:invisible wide:-translate-x-[calc(100%+max(var(--gap),env(safe-area-inset-left)))] wide:[transition:translate_var(--panel-ms)_var(--spring),visibility_0s_linear_var(--panel-ms)]";
 
@@ -94,7 +92,7 @@ const narrowScreen = () => typeof matchMedia === "function" && matchMedia("(max-
 const coarsePointer = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 
 /** A "?" next to the 2D/3D switch that lists the map gestures for the device in hand. */
-function GestureHint({ view3d }: { view3d: boolean }) {
+function GestureHint({ view3d, below }: { view3d: boolean; below: boolean }) {
   const [open, setOpen] = useState(false);
   const touch = coarsePointer();
   const rows: [string, string][] = touch
@@ -121,7 +119,7 @@ function GestureHint({ view3d }: { view3d: boolean }) {
       <PopoverTrigger render={<Button variant="glass" size="icon-xl" className="text-foreground" aria-label="Map gestures" title="Map gestures" />}>
         <CircleHelpIcon className="size-[18px]" aria-hidden />
       </PopoverTrigger>
-      <PopoverContent surface="glass" side="top" align="end" sideOffset={8} className="w-max max-w-[min(380px,calc(100vw-24px))] px-4 py-3">
+      <PopoverContent surface="glass" side={below ? "bottom" : "top"} align={below ? "start" : "end"} sideOffset={8} className="w-max max-w-[min(380px,calc(100vw-24px))] px-4 py-3">
         <dl className="m-0 grid gap-1.5 text-sm" onClick={() => setOpen(false)}>
           {rows.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4">
@@ -137,9 +135,9 @@ function GestureHint({ view3d }: { view3d: boolean }) {
 
 /**
  * The bottom sheet's handle, as on a phone's maps app: drag it up or down to move between the sheet's
- * three heights, or tap it to step up (and back down from full). The sheet follows the finger while dragging.
+ * three heights, or tap it to fold the sheet right down to this handle (and to open it again). The sheet follows the finger while dragging.
  */
-function SheetGrabber({ open, full, onGrow, onShrink, sheet }: { open: boolean; full: boolean; onGrow: () => void; onShrink: () => void; sheet: React.RefObject<HTMLElement | null> }) {
+function SheetGrabber({ open, onGrow, onShrink, onFold, sheet }: { open: boolean; onGrow: () => void; onShrink: () => void; onFold: () => void; sheet: React.RefObject<HTMLElement | null> }) {
   const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null);
   const release = () => {
     const el = sheet.current;
@@ -150,8 +148,10 @@ function SheetGrabber({ open, full, onGrow, onShrink, sheet }: { open: boolean; 
   return (
     <button
       type="button"
-      className="hidden h-5 w-full flex-none cursor-grab touch-none items-end justify-center outline-offset-[-2px] sheet:flex active:cursor-grabbing"
-      aria-label={!open ? "Open the panel" : full ? "Shrink the panel" : "Expand the panel"}
+      // Folded, the grabber is all there is of the sheet: it fills it, with the pill in the middle.
+      // Its touch area reaches 12px above the sheet (the ::after), so the bar is a 44px target on a phone.
+      className="hidden h-5 w-full flex-none cursor-grab touch-none items-end justify-center outline-offset-[-2px] sheet:flex sheet:in-[.sheet-closed]:h-(--sheet-peek) sheet:in-[.sheet-closed]:items-center active:cursor-grabbing relative after:absolute after:inset-x-0 after:-top-3 after:bottom-0 after:content-['']"
+      aria-label={open ? "Hide the panel" : "Open the panel"}
       aria-expanded={open}
       onPointerDown={(e) => {
         const el = sheet.current;
@@ -166,7 +166,7 @@ function SheetGrabber({ open, full, onGrow, onShrink, sheet }: { open: boolean; 
         if (!d.moved && Math.abs(dy) < 6) return;
         d.moved = true;
         el.style.transition = "none";
-        el.style.height = `${Math.max(sheetPeek() + STATUS_H, Math.min(window.innerHeight - 64, d.h - dy))}px`;
+        el.style.height = `${Math.max(sheetPeek(), Math.min(window.innerHeight - 64, d.h - dy))}px`;
       }}
       onPointerUp={(e) => {
         const d = drag.current;
@@ -184,7 +184,7 @@ function SheetGrabber({ open, full, onGrow, onShrink, sheet }: { open: boolean; 
       }}
       onClick={(e) => {
         if (e.currentTarget.dataset.dragged) return void delete e.currentTarget.dataset.dragged;
-        (full ? onShrink : onGrow)();
+        (open ? onFold : onGrow)();
       }}
     >
       <span className="h-[5px] w-9 rounded-full bg-white/28" aria-hidden />
@@ -199,7 +199,7 @@ const RENDER_DISTANCES = [2, 4, 8, 16].map((km) => ({ value: String(km), label: 
  * The 3D settings: vertical exaggeration and how much ground is drawn. They are set rarely, so they wait
  * behind a button beside the 2D/3D switch instead of holding a bar of their own.
  */
-function View3dSettings() {
+function View3dSettings({ below }: { below: boolean }) {
   const ex = useStore((s) => s.exaggeration);
   const renderKm = useStore((s) => s.renderDistanceKm);
   const set = useStore((s) => s.set);
@@ -208,7 +208,7 @@ function View3dSettings() {
       <PopoverTrigger render={<Button variant="glass" size="icon-xl" className="text-foreground" aria-label="3D settings" title="3D settings" />}>
         <SlidersHorizontalIcon className="size-[18px]" aria-hidden />
       </PopoverTrigger>
-      <PopoverContent surface="glass" side="top" align="end" sideOffset={8} className="w-[264px] max-w-[calc(100vw-24px)] gap-3 px-4 py-3 text-sm">
+      <PopoverContent surface="glass" side={below ? "bottom" : "top"} align={below ? "start" : "end"} sideOffset={8} className="w-[264px] max-w-[calc(100vw-24px)] gap-3 px-4 py-3 text-sm">
         <label className="grid gap-2">
           <span className="flex justify-between">
             Vertical exaggeration <span className="text-muted-foreground">×{ex}</span>
@@ -238,16 +238,20 @@ function View3dSettings() {
   );
 }
 
-/** Bottom-right of the map: how the map is viewed. In 3D a settings button joins the switch. */
-function ViewControls() {
+/**
+ * How the map is viewed: the 2D/3D switch, the 3D settings (in 3D) and the gesture guide. Bottom-right of the map;
+ * on the bottom-sheet layout (`top`) they are the top-left corner instead, and their popovers open downwards.
+ */
+function ViewControls({ top = false }: { top?: boolean }) {
   const view3d = useStore((s) => s.view3d);
   const set = useStore((s) => s.set);
   const hasElev = useStore((s) => !!s.area?.overview.elevation);
   return (
-    <div className="pointer-events-auto flex flex-none items-center gap-2 sheet:basis-full sheet:justify-end">
-      {view3d && <View3dSettings />}
-      {/* The switch floats on the map: the same sunk track and raised thumb as the tabs, with a shadow on the ground. */}
-      <div className="view-ctl sunk flex h-11 flex-none rounded-lg p-[3px] shadow-float-sm inset-shadow-sunk">
+    <div className="pointer-events-auto flex flex-none items-center gap-2 sheet:justify-start">
+      {/* At the top the guide leads and the 3D settings follow the switch, so the switch stays put when they appear. */}
+      {top ? <GestureHint view3d={view3d} below /> : view3d && <View3dSettings below={false} />}
+      {/* The switch floats on the map: the same glass as the other map controls, with the tabs' sliding thumb. */}
+      <div className="view-ctl glass key flex h-11 flex-none rounded-lg p-[3px] shadow-float-sm">
         <Segmented
           aria-label="Map view"
           value={view3d ? "3d" : "2d"}
@@ -256,11 +260,13 @@ function ViewControls() {
             { value: "2d", label: "2D" },
             { value: "3d", label: "3D", disabled: !hasElev },
           ]}
-          className="h-full rounded-none border-0 bg-transparent p-0 shadow-none inset-shadow-none"
-          itemClassName="h-full px-4 coarse:h-full"
+          // No track of its own here: the glass housing is the track, so there is one edge, not one inside another.
+          className="h-full rounded-none border-0! bg-transparent! p-0 shadow-none inset-shadow-none"
+          // The housing is a 12px map control, so its options take the 8px step, not the 5px of options in a panel's track.
+          itemClassName="h-full rounded-md px-4 coarse:h-full"
         />
       </div>
-      <GestureHint view3d={view3d} />
+      {top ? view3d && <View3dSettings below /> : <GestureHint view3d={view3d} below={false} />}
     </div>
   );
 }
@@ -276,9 +282,9 @@ export function App() {
   const planCount = useStore((s) => s.stops.length);
   const baseImagery = useStore((s) => s.baseImagery);
   // The side panel can be collapsed: on wide screens it leaves the map the whole window,
-  // on narrow ones it is a bottom sheet that folds down to its tab bar.
+  // on narrow ones it is a bottom sheet that folds down to its grabber.
   const [sheetOpen, setSheetOpen] = useState(true);
-  // The bottom sheet rests at three heights: folded to its tab bar, half, and full.
+  // The bottom sheet rests at three heights: folded to its grabber, half, and full.
   const [sheetFull, setSheetFull] = useState(false);
   const foldSheet = () => {
     setSheetFull(false);
@@ -303,7 +309,7 @@ export function App() {
       // The dock is the open elevation profile and, on wide screens, the status bar under it.
       const dockPx = dock?.getBoundingClientRect().height ?? 0;
       const dockH = dockPx > 0 ? dockPx + 12 : 0;
-      if (narrowScreen()) setMapInsets({ top: 56, bottom: (sheetOpen ? s.height : sheetPeek() + STATUS_H) + dockH }, ms);
+      if (narrowScreen()) setMapInsets({ top: 56, bottom: (sheetOpen ? s.height : sheetPeek()) + dockH }, ms);
       else setMapInsets({ top: 56, left: sheetOpen ? s.right : 0, bottom: dockH }, ms);
     };
     apply(PANEL_MS);
@@ -407,13 +413,13 @@ export function App() {
       >
         {/* The glass, as a layer behind the content (see glass-host in index.css). */}
         <i className="glass-layer chamfer sheet:bottom-0 sheet:border-b-0" aria-hidden />
-        <SheetGrabber open={sheetOpen} full={sheetFull} onGrow={growSheet} onShrink={shrinkSheet} sheet={sideRef} />
+        <SheetGrabber open={sheetOpen} onGrow={growSheet} onShrink={shrinkSheet} onFold={foldSheet} sheet={sideRef} />
         <SiteHeader />
         <nav
-          className="tabs flex flex-none gap-2 border-b px-4 pb-3 sheet:pt-2.5 sheet:pr-[max(var(--gutter),env(safe-area-inset-right))] sheet:pl-[max(var(--gutter),env(safe-area-inset-left))] sheet:in-[.sheet-closed]:border-b-0"
+          className="tabs flex flex-none gap-2 border-b px-4 pb-3 sheet:pt-2.5 sheet:pr-[max(var(--gutter),env(safe-area-inset-right))] sheet:pl-[max(var(--gutter),env(safe-area-inset-left))] sheet:in-[.sheet-closed]:hidden"
           aria-label="Sections"
         >
-          <TabsList className="sunk relative flex-1 gap-0.5 rounded-lg p-[3px] shadow-lip inset-shadow-sunk group-data-horizontal/tabs:h-auto">
+          <TabsList className="sunk relative flex-1 gap-0.5 rounded-md p-[3px] shadow-lip inset-shadow-sunk group-data-horizontal/tabs:h-auto">
             <SlidingThumb />
             {TABS.map((t) => (
               <TabsTrigger
@@ -422,7 +428,7 @@ export function App() {
                 // On the bottom sheet, tapping the open tab again folds it; any other tap opens it.
                 onClick={() => (tab === t.id && narrowScreen() && sheetOpen ? foldSheet() : setSheetOpen(true))}
                 // The fill behind the open tab is the sliding thumb.
-                className="h-8 rounded-md font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase transition-colors coarse:h-[38px] data-active:border-transparent data-active:bg-transparent data-active:text-signal data-active:shadow-none data-active:hover:text-signal"
+                className="h-8 rounded-sm font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase transition-colors coarse:h-[38px] data-active:border-transparent data-active:bg-transparent data-active:text-signal data-active:shadow-none data-active:hover:text-signal"
               >
                 {t.label}
                 {t.id === "plan" && planCount > 0 && (
@@ -455,7 +461,7 @@ export function App() {
       <button
         type="button"
         className={cn(
-          "absolute top-1/2 z-3 -mt-7 grid h-14 w-4 cursor-pointer place-items-center rounded-r-md border border-l-0 border-black bg-hull-2 text-ink-2 shadow-key left-[calc(max(var(--gap),env(safe-area-inset-left))+var(--side-w))] transition-[translate,color] duration-(--panel-ms) ease-spring coarse:w-6 hover:text-foreground sheet:hidden",
+          "absolute top-1/2 z-3 -mt-7 grid h-14 w-4 cursor-pointer place-items-center rounded-r-md border border-l-0 border-glass-edge bg-(--key-glass) [-webkit-backdrop-filter:var(--blur)] [backdrop-filter:var(--blur)] text-ink-2 shadow-key left-[calc(max(var(--gap),env(safe-area-inset-left))+var(--side-w))] transition-[translate,color] duration-(--panel-ms) ease-spring coarse:w-6 hover:text-foreground sheet:hidden",
           // Moved the way the panel is (translate, same distance and timing), so it rides on the panel's edge instead of drifting from it.
           !sheetOpen && "-translate-x-[calc(max(var(--gap),env(safe-area-inset-left))+var(--side-w))]",
         )}
@@ -469,6 +475,8 @@ export function App() {
 
       {/* The stage is the part of the map the side panel leaves visible. Floating pieces are laid out in it. */}
       <div className="pointer-events-none absolute top-[max(var(--gap),env(safe-area-inset-top))] right-[max(var(--gap),env(safe-area-inset-right))] bottom-[calc(var(--sheet-h)+var(--gap))] left-(--stage-left) z-2 flex min-h-0 flex-col gap-(--gap) transition-[left] duration-(--panel-ms) ease-spring sheet:transition-[bottom] sheet:in-[.sheet-full]:hidden">
+        {/* On the bottom-sheet layout the view controls are the top-left corner, on a line of their own above the cards. */}
+        {narrow && <ViewControls top />}
         {/* Top-left: the button that brings back a hidden side panel, and the prompt shown while placing the start.
             Cards sit at the right; on the bottom-sheet layout they move left, clear of the zoom buttons. */}
         <div className="flex min-h-0 flex-1 items-start justify-end gap-2 sheet:relative sheet:justify-start">
@@ -479,7 +487,7 @@ export function App() {
           <div className="card-slot relative z-5 flex max-h-[calc(100%-144px)] w-[340px] max-w-full flex-col mr-12 compact:w-[300px] coarse:mr-14 sheet:mr-0 sheet:max-h-full phone:mr-12 phone:max-h-[62%] phone:w-auto phone:flex-1 sheet:in-[.app:has(.go-panel)]:hidden">{poi ? <PoiCard poi={poi} /> : wp ? <WaypointCard /> : null}</div>
         </div>
         <div className="flex min-w-0 flex-none flex-col gap-(--gap)">
-          {/* The verdict or suit meter, with the view controls at the right end; on the bottom-sheet layout the Go panel too. On the bottom-sheet layout the view controls take a line of their own, above. */}
+          {/* The verdict or suit meter, with the view controls at the right end; on the bottom-sheet layout the Go panel instead (the view controls are at the top there). */}
           <div className="flex min-w-0 items-end gap-2 sheet:flex-wrap-reverse sheet:gap-y-0">
             <span className="grow" />
             <MapSafety
@@ -491,7 +499,7 @@ export function App() {
             />
             {/* On the sheet a walk opens as one row; unfolding it folds the sheet, so the two are never both open. */}
             {narrow && <GoPanel startFolded onExpand={foldSheet} />}
-            <ViewControls />
+            {!narrow && <ViewControls />}
           </div>
           {/* The foot of the map: the elevation profile when it is open, then the status bar, which carries its toggle.
               On the bottom-sheet layout the status bar is the sheet's last row instead, and this holds the profile alone. */}

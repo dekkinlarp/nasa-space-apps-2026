@@ -121,7 +121,7 @@ function RouteTable({ results, selectedId, onPick }: { results: RouteResult[]; s
   const row = "col-span-full grid grid-cols-subgrid items-center px-2";
   return (
     <>
-      <div className="sunk grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-x-3 gap-y-0.5 rounded-lg p-[3px] shadow-lip inset-shadow-sunk" role="group" aria-label="Route options">
+      <div className="sunk grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-x-3 gap-y-0.5 rounded-md p-[3px] shadow-lip inset-shadow-sunk" role="group" aria-label="Route options">
         {/* Each row names its own figures for a screen reader, so the column headings are for the eye. */}
         <div className={cn(row, "caps pt-1.5 pb-1 font-normal tracking-[0.06em] text-muted-foreground")} aria-hidden>
           <span>Route</span>
@@ -146,7 +146,7 @@ function RouteTable({ results, selectedId, onPick }: { results: RouteResult[]; s
                   ? `${r.profile.name}: ${fmtMin(t.totalTimeS)} total, ${fmtDist(t.distanceM)}, ${fmtEnergy(t.energyKJ)}, ${Math.round(t.hazardM)} m on hazard ground. ${status}.`
                   : `${r.profile.name}: unreachable.`
               }
-              className={cn(row, "min-h-8 cursor-pointer rounded-md py-1 text-left text-sm transition-colors coarse:min-h-10 hover:bg-white/5", selected && "bg-hull-3 shadow-thumb hover:bg-hull-3")}
+              className={cn(row, "min-h-8 cursor-pointer rounded-sm py-1 text-left text-sm transition-colors coarse:min-h-10 hover:bg-white/5", selected && "bg-white/12 shadow-thumb hover:bg-white/12")}
               onClick={() => onPick(r.profile.id)}
               // The routes not chosen are all one grey on the map: pointing at a row (or focusing it) lights its line.
               onPointerEnter={() => setHover(r.profile.id)}
@@ -255,7 +255,7 @@ export function PlanTab() {
           )}
           {/* The display: the verdict in words, then what is left of the tightest budget, set into the panel like an instrument's window. */}
           {(!msg || sel.reachable) && (
-            <div className="sunk mb-1 grid gap-3 rounded-lg px-3 pt-2.5 pb-3 shadow-lip inset-shadow-sunk">
+            <div className="sunk mb-1 grid gap-3 rounded-md px-3 pt-2.5 pb-3 shadow-lip inset-shadow-sunk">
               {!msg && (
                 <p className="caps m-0 flex flex-wrap items-center gap-x-2 gap-y-1" role="status">
                   <CheckIcon className="size-3.5 flex-none" strokeWidth={2.5} aria-hidden />
@@ -280,7 +280,7 @@ export function PlanTab() {
 
       {/* Nothing planned yet: say what to do first, and offer the ready-made walk. */}
       {!start && stops.length === 0 && (
-        <section className="mb-5 rounded-xl bg-white/5 p-3 inset-ring inset-ring-white/10">
+        <section className="mb-5 rounded-md bg-white/5 p-3 inset-ring inset-ring-white/10">
           <h2 className="m-0 text-lg leading-snug font-medium tracking-[-0.01em]">Plan a walk</h2>
           <ol className="m-0 mt-2 grid list-none gap-1.5 p-0 text-sm text-ink-2">
             {["Choose where the crew starts.", "Add the places to stop and work.", "Compare the routes against the limits."].map((step, i) => (

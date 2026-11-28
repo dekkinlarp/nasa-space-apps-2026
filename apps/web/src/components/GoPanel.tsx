@@ -165,7 +165,7 @@ export function GoPanel({ startFolded = false, onExpand, docked = false }: { sta
     <Shell
       docked={docked}
       size={collapsed ? "default" : "lg"}
-      className={cn(docked ? GO_DOCKED : GO_PANEL, docked ? "pr-2.5 pl-4" : "pr-1.5 pl-3", !docked && collapsed && "inset-shadow-[0_1px_0_rgba(255,255,255,0.1)]")}
+      className={cn(docked ? GO_DOCKED : GO_PANEL, docked ? "pr-2.5 pl-4" : "pr-1.5 pl-3")}
     >
       <div className={cn("flex min-w-0 items-center gap-1.5", docked ? "h-10" : "h-9 coarse:h-11")}>
         {collapsed ? (
@@ -206,7 +206,7 @@ export function GoPanel({ startFolded = false, onExpand, docked = false }: { sta
       <div className="pr-1.5 pb-4 empty:hidden phone:pb-3">
         {!collapsed && (
           // The display: the clock, then one line for what is happening now and, while the crew works at a stop, their task.
-          <div className="sunk rounded-lg px-3 pt-2.5 pb-2 shadow-lip inset-shadow-sunk">
+          <div className="sunk rounded-md px-3 pt-2.5 pb-2 shadow-lip inset-shadow-sunk">
             <div className="text-[40px] leading-none font-medium tracking-[-0.035em] tabular-nums">{fmtClock(go.elapsedS)}</div>
             <div className="mt-1.5 truncate text-sm text-ink-2">{status}</div>
             {task && !done && (

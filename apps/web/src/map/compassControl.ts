@@ -18,15 +18,15 @@ const ticks = Array.from({ length: 24 }, (_, i) => {
   return `<line x1="22" y1="${cardinal ? 4.5 : 5.5}" x2="22" y2="${cardinal ? 9.5 : 8.5}" transform="rotate(${i * 15} 22 22)" stroke="currentColor" stroke-width="${cardinal ? 1.6 : 1.1}" opacity="${cardinal ? 0.9 : 0.5}"/>`;
 }).join("");
 
-const DIAL = `<svg viewBox="0 0 44 44" class="size-[30px] coarse:size-9" aria-hidden="true">
-  <circle cx="22" cy="22" r="21" class="fill-well stroke-black"/>
+const DIAL = `<svg viewBox="0 0 44 44" class="size-6 coarse:size-7" aria-hidden="true">
+  <circle cx="22" cy="22" r="21" class="fill-white/6 stroke-white/14"/>
   <g data-ring class="origin-center transition-transform duration-150 ease-out">${ticks}<path data-north d="M22 3v8" stroke="currentColor" stroke-width="3"/></g>
   <text data-facing x="22" y="22.5" text-anchor="middle" dominant-baseline="central" class="fill-current font-mono text-[13px] font-semibold">N</text>
 </svg>`;
 
-/* The cell is as wide as the zoom group above it (its keys plus its 1px edges) and carries the stack's bottom corners. */
+/* A chip of its own under the zoom group, exactly as wide as it (a 36px key plus its two 1px edges), so their sides line up. */
 const BUTTON =
-  "grid h-[37px] w-[38px] cursor-grab touch-none place-items-center rounded-b-md border border-black border-t-input bg-hull-2 p-0 text-foreground shadow-float-sm select-none coarse:h-[45px] coarse:w-[46px] active:cursor-grabbing";
+  "mt-2 grid size-[38px] cursor-grab touch-none place-items-center rounded-lg border border-glass-edge bg-(--key-glass) [-webkit-backdrop-filter:var(--blur)] [backdrop-filter:var(--blur)] p-0 text-foreground shadow-key select-none coarse:size-[46px] active:cursor-grabbing";
 
 export class CompassControl implements IControl {
   private map: MLMap | null = null;
@@ -35,7 +35,7 @@ export class CompassControl implements IControl {
 
   onAdd(map: MLMap): HTMLElement {
     this.map = map;
-    // A plain control, not a group: it is styled as the last cell of the zoom stack above it.
+    // A plain control, not a group: a separate chip under the zoom stack.
     const wrap = document.createElement("div");
     wrap.className = "maplibregl-ctrl flex justify-center";
     const btn = document.createElement("button");

@@ -38,7 +38,7 @@ function RadioCard({ className, ...props }: RadioPrimitive.Root.Props) {
     <RadioPrimitive.Root
       data-slot="radio-card"
       className={cn(
-        "group/radio-card relative block cursor-pointer rounded-lg text-left data-disabled:cursor-not-allowed data-disabled:opacity-45",
+        "group/radio-card relative block cursor-pointer rounded-md text-left data-disabled:cursor-not-allowed data-disabled:opacity-45",
         className
       )}
       {...props}

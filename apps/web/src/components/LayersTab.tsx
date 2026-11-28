@@ -85,7 +85,7 @@ function Thumb({ ground, layer, opacity = 1, className, children }: { ground?: s
   return (
     <span
       aria-hidden
-      className={cn("relative block size-8 flex-none overflow-hidden rounded-[7px] bg-well after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-white/18", className)}
+      className={cn("relative block size-8 flex-none overflow-hidden rounded-sm bg-well after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-white/18", className)}
     >
       {ground && <img src={ground} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />}
       {layer && <img src={layer} alt="" draggable={false} className="absolute inset-0 size-full object-cover" style={{ opacity: Math.max(0.35, opacity) }} />}
@@ -308,7 +308,7 @@ const NONE = "__none";
 function BaseCard({ value, name, meta, img }: { value: string; name: string; meta?: string; img?: string | null }) {
   return (
     <RadioCard value={value} className="flex flex-col gap-1.5">
-      <span className="relative block aspect-square overflow-hidden rounded-lg bg-well outline-2 outline-offset-1 outline-transparent transition-[outline-color] duration-150 after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-white/18 group-data-checked/radio-card:outline-foreground">
+      <span className="relative block aspect-square overflow-hidden rounded-md bg-well outline-2 outline-offset-1 outline-transparent transition-[outline-color] duration-150 after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-white/18 group-data-checked/radio-card:outline-foreground">
         {img ? <img src={img} alt="" draggable={false} className="absolute inset-0 size-full object-cover" /> : value === NONE && <BanIcon aria-hidden className="absolute inset-0 m-auto size-5 text-ink-2" />}
         <span className="absolute right-1 bottom-1 grid size-4 scale-50 place-items-center rounded-full bg-foreground text-well opacity-0 transition-[opacity,scale] duration-150 group-data-checked/radio-card:scale-100 group-data-checked/radio-card:opacity-100">
           <CheckIcon aria-hidden className="size-3" strokeWidth={3} />

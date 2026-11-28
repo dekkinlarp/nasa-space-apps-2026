@@ -22,7 +22,7 @@ export const POI_TYPE_LABEL: Record<string, string> = {
 
 /** The dot colour of each point-of-interest type (the map pins use the same tokens, see MapView). */
 export const POI_DOT: Record<string, string> = {
-  "drill-site": "scale-[0.82] rotate-45 rounded-[1px]! bg-poi-drill-site",
+  "drill-site": "scale-[0.82] rotate-45 rounded-[1px]! bg-poi-drill-site dome-diamond!",
   "science-target": "bg-well inset-ring-[2.5px] inset-ring-poi-science-target",
   start: "rounded-[2px]! bg-poi-start",
   viewpoint: "bg-poi-viewpoint",
@@ -142,7 +142,7 @@ function FloatCard({ onClose, footer, children }: { onClose: () => void; footer?
 function TypeTag({ type, label }: { type: string; label: string }) {
   return (
     <span className="flex items-center gap-1.5 text-sm text-ink-2">
-      <i className={cn("size-2 rounded-full shadow-dome-sm", POI_DOT[type], type === "start" && "rounded-[1px]")} />
+      <i className={cn("size-2 rounded-full shadow-dome-sm dome", POI_DOT[type], type === "start" && "rounded-[1px]")} />
       {label}
     </span>
   );

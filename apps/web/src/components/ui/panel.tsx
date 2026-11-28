@@ -9,11 +9,12 @@ const panelVariants = cva("pointer-events-auto text-foreground", {
   variants: {
     size: {
       /** Small chrome: bars, readouts, the map key. A key that floats on the map. */
-      default: "glass key rounded-md shadow-key",
+      // A bar is a surface, not a key: the lighter glass of the map controls, without their raised relief.
+      default: "glass key rounded-lg shadow-float-sm",
       /** Cards and panels: bigger corner, deeper shadow. */
-      lg: "glass rounded-2xl shadow-float",
+      lg: "glass rounded-lg shadow-float",
       /** The side panel: thicker glass so text stays readable over bright ground. */
-      thick: "glass-thick rounded-2xl shadow-float",
+      thick: "glass-thick rounded-lg shadow-float",
     },
   },
   defaultVariants: { size: "default" },

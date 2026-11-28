@@ -105,37 +105,47 @@
   --color-poi-viewpoint: var(--poi-viewpoint);
   --color-poi-rover: var(--poi-rover);
 
-  /* A short scale: 3px for plates and badges, 4px for keys and thumbs, 6px for tracks, displays and panels. */
-  --radius-sm: 3px;
-  --radius-md: 4px;
+  /* Three corner radii, chosen by where a thing sits, so corners nest evenly:
+       12px (lg)  anything on the map: panels, cards, popovers, the sheet, the map's own controls
+        8px (md)  anything in a panel: buttons, fields, tracks, tiles, displays
+        5px (sm)  anything in a control: a track's thumb and options, a row, a thumbnail, plates and badges
+     Pills and dots are fully round. The larger names resolve to 12px so a stray one cannot introduce a fourth. */
+  --radius-sm: 5px;
+  --radius-md: 8px;
   --radius-lg: var(--radius);
-  --radius-xl: 6px;
-  --radius-2xl: 6px;
-  --radius-3xl: 6px;
-  --radius-4xl: 6px;
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 
   --shadow-float: var(--float);
   --shadow-float-sm: var(--float-sm);
-  /* Raised controls. A key is a small solid thing lit from above: a black keyline, a lit top edge and a short
-     drop shadow. The fill stays one flat colour; the relief is in the shadow. */
-  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --shadow-raised-strong: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 0 1px #000, inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0, 0, 0, 0.2);
-  /* Pushed in: the drop shadow goes and the top edge darkens. */
-  --shadow-pressed: 0 0 0 1px #000, inset 0 2px 4px rgba(0, 0, 0, 0.6);
-  /* The thumb of a switch, slider, tab bar or segmented control. */
-  --shadow-thumb: 0 2px 4px rgba(0, 0, 0, 0.75), 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  /* A key that floats on the map (zoom, compass, the status bar): the keyline is its border. */
-  --shadow-key: 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  /* A label on the map is a small black plate lit from above: a black keyline, a lit top edge, a dark bottom
-     edge and a short shadow on the ground. */
-  --shadow-plate: 0 2px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.7);
-  /* A mark on the map (a place, a post's foot): a black keyline and a short shadow on the ground. */
-  --shadow-dome: 0 0 0 1.5px #000, 0 2px 3px 1px rgba(0, 0, 0, 0.6);
-  --shadow-dome-sm: 0 0 0 1px #000, 0 1px 2px rgba(0, 0, 0, 0.5);
-  /* The lit lower lip of anything sunk into a panel. */
-  --shadow-lip: 0 1px 0 rgba(255, 255, 255, 0.1);
-  /* The track a thumb runs in, a field to type in and a display are sunk: shaded under their top edge. */
-  --inset-shadow-sunk: inset 0 2px 5px rgba(0, 0, 0, 0.95);
+  /* Keys are three-dimensional: a button, a thumb or a control on the map is a raised key lit from above, with
+     a bright top edge, a shaded lower lip and a short shadow under it. Pressed, it goes down: the lip and the
+     shadow go and the top edge darkens. Panels, tracks and labels stay flat glass; only what is pressed is raised. */
+  /* A button in a panel. */
+  --shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -2px 0 rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.45);
+  /* The main action: a light key, so its lip is a darker band and its top edge pure white. */
+  --shadow-raised-strong: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 2px 3px rgba(0, 0, 0, 0.5);
+  --shadow-pressed: inset 0 2px 3px rgba(0, 0, 0, 0.5);
+  /* The thumb of a switch, slider, tab bar or segmented control: a low key. */
+  --shadow-thumb: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.4);
+  /* A key that floats on the map (zoom, compass, the view buttons, the status bar): the same relief, with the
+     soft halo that lifts it off the ground. */
+  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.34), 0 2px 16px rgba(0, 0, 0, 0.26);
+  /* A label on the map: a flat plate with a hairline and a soft shadow on the ground. */
+  --shadow-plate: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  /* A mark on the map (a place, a post's foot) is a small raised stud lit from above: a bright top edge, a
+     shaded lower edge, a dark keyline so it reads on any ground, and a short shadow under it. The `dome`
+     utility adds the shading across its face. */
+  --shadow-dome: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -1.5px 0 rgba(0, 0, 0, 0.38), 0 0 0 1.5px rgba(0, 0, 0, 0.85), 0 3px 4px rgba(0, 0, 0, 0.55);
+  --shadow-dome-sm: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.85), 0 2px 2px rgba(0, 0, 0, 0.45);
+  /* The same stud turned 45 degrees (a drill site's diamond): the light still falls from the top of the screen,
+     so its two upper edges are lit and its shadow drops straight down. */
+  --shadow-dome-diamond: inset 1px 1px 0 rgba(255, 255, 255, 0.6), inset -1px -1px 0 rgba(0, 0, 0, 0.38), 0 0 0 1.5px rgba(0, 0, 0, 0.85), 2px 2px 3px rgba(0, 0, 0, 0.55);
+  /* Tracks, fields and displays are flat tinted wells: no lit lip, no shade under the top edge. */
+  --shadow-lip: 0 0 #0000;
+  --inset-shadow-sunk: inset 0 0 #0000;
 
   --ease-spring: var(--spring);
   --ease-out-quint: var(--ease);
@@ -204,7 +214,7 @@
   --popover-foreground: var(--ink);
   --primary: var(--ink);
   --primary-foreground: var(--well);
-  --secondary: #202226;
+  --secondary: rgba(255, 255, 255, 0.09);
   --secondary-foreground: var(--ink);
   --muted: rgba(255, 255, 255, 0.06);
   --muted-foreground: var(--ink-3);
@@ -214,16 +224,23 @@
   --border: var(--seam);
   --input: var(--seam-2);
   --ring: var(--ink-3);
-  --radius: 6px;
+  --radius: 12px;
 
-  /* The floating material. It kept the name "glass" from when it was translucent; it is now a solid black
-     body with a grey edge, so the ground never shows through or tints it. */
-  --glass: var(--hull);
-  --glass-thick: var(--hull);
-  --glass-edge: #3a3d42;
-  --blur: none;
-  --float: 0 12px 22px rgba(0, 0, 0, 0.7), 0 2px 3px rgba(0, 0, 0, 0.8);
-  --float-sm: 0 3px 8px rgba(0, 0, 0, 0.6);
+  /* The floating material: frosted glass. A dark tint over a blur of the ground behind it, so the map shows
+     through as colour and movement but never as detail that competes with the text on top.
+     The tints are as clear as legibility allows and no clearer: over the brightest ground there is (pure
+     white, which blurred imagery never quite reaches) muted text (--ink-3) still has 4.5:1 on every one of
+     them, and body text over 10:1. Check the numbers again before making any of them more transparent. */
+  --glass: rgba(14, 15, 17, 0.86);
+  --glass-thick: rgba(14, 15, 17, 0.88);
+  /* The glass of the small controls that float on the map (see the `key` utility): a touch lighter in colour. */
+  --key-glass: rgba(18, 19, 22, 0.86);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  /* Only a little extra saturation: more, and the edges of small controls pick up an orange ring over Mars. */
+  --blur: blur(22px) saturate(1.15);
+  /* Shadows are wide and faint, with almost no offset: a surface lifts off the map by a soft halo, not a cast edge. */
+  --float: 0 2px 32px rgba(0, 0, 0, 0.28), 0 0 12px rgba(0, 0, 0, 0.16);
+  --float-sm: 0 2px 16px rgba(0, 0, 0, 0.22);
   /* The cut corner of the side panel and the main action. */
   --chamfer: 16px;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
@@ -233,10 +250,10 @@
   /* Inner padding of the bottom sheet: its text, tabs and buttons share this inset. The sheet's sides and the
      floating panels sit --gap from the window's edges; the sheet's foot is flush with the bottom. */
   --gutter: 16px;
-  /* Height of the folded sheet: grabber plus tab bar. Keep in step with sheetPeek() in App.tsx. */
-  --sheet-peek: 76px;
+  /* Height of the folded sheet: just its grabber. Keep in step with sheetPeek() in App.tsx. */
+  --sheet-peek: 28px;
   /* The status bar's height, and its height as the last row of the bottom sheet (bar plus the device's
-     bottom inset). Keep --status-h in step with STATUS_H in App.tsx. */
+     bottom inset). */
   --status-h: 32px;
   --foot: calc(var(--status-h) + env(safe-area-inset-bottom, 0px));
   --side-w: 372px;
@@ -252,19 +269,28 @@
     --side-w: 336px;
   }
 }
-/* Touch screens have taller tabs, so the folded sheet is taller too. Keep in step with sheetPeek() in App.tsx. */
+/* Touch screens get a taller grabber to aim at. Keep in step with sheetPeek() in App.tsx. */
 @media (pointer: coarse) {
   :root {
-    --sheet-peek: 84px;
+    --sheet-peek: 32px;
   }
 }
+/* No see-through surfaces for people who ask for none: the glass goes back to a solid body. */
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --blur: none;
+    --glass: var(--hull);
+    --glass-thick: var(--hull);
+    --key-glass: var(--hull-2);
+    --glass-edge: #3a3d42;
   }
 }
+/* More contrast: near-solid surfaces with a defined, light edge, and stronger hairlines. */
 @media (prefers-contrast: more) {
   :root {
+    --glass: rgba(14, 15, 17, 0.97);
+    --glass-thick: rgba(14, 15, 17, 0.97);
+    --key-glass: rgba(18, 19, 22, 0.97);
     --glass-edge: #8e9096;
     --seam: rgba(255, 255, 255, 0.24);
     --seam-2: rgba(255, 255, 255, 0.4);
@@ -337,6 +363,15 @@
   background: var(--ink-2);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75);
 }
+/* The shading across the face of a map pin: light at the top, falling to shade at the bottom, over the pin's
+   own colour. `dome-diamond` is for the pin turned 45 degrees, where "down the screen" is the element's diagonal. */
+@utility dome {
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.3));
+}
+@utility dome-diamond {
+  background-image: linear-gradient(to bottom right, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.3));
+  box-shadow: var(--shadow-dome-diamond);
+}
 /* Section headings: small, uppercase, slightly open. Not for value labels, buttons or names. */
 @utility caps {
   font-family: var(--mono);
@@ -346,16 +381,15 @@
   text-transform: uppercase;
   line-height: 1.25;
 }
-/* A key that floats on the map: the zoom stack, the status bar, the 2D/3D housing. A lighter body than the
-   panels, a black keyline and a lit top edge. On a glass-host the fill and keyline move to its glass-layer. */
+/* A control that floats on the map: the zoom stack, the status bar, the 2D/3D housing. A lighter, clearer glass
+   than the panels. On a glass-host the fill and edge move to its glass-layer. */
 @utility key {
-  --glass: var(--hull-2);
-  --glass-edge: #000;
+  --glass: var(--key-glass);
 }
-/* Sunk into a panel: a tab track, a segmented control, a display, a meter. */
+/* A well in a panel: a tab track, a segmented control, a display, a meter. A flat darker tint with a hairline. */
 @utility sunk {
-  background-color: var(--well);
-  border: 1px solid #000;
+  background-color: rgba(0, 0, 0, 0.26);
+  border: 1px solid var(--seam);
 }
 /* One cut corner, top right, on a surface whose other corners stay rounded. The cut edge is drawn as a line
    of the surface's own edge colour, since a clip has no border. */
@@ -439,5 +473,12 @@
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    /* A looping animation cut to no time at all would flicker; it plays once and rests. */
+    animation-iteration-count: 1 !important;
+  }
+  /* A spinner is the only sign that something is loading, so it keeps turning, slowly. */
+  [data-slot="spinner"] {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
   }
 }

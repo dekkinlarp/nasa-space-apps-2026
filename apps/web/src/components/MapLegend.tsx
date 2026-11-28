@@ -44,7 +44,7 @@ function Section({ title, tip, children }: { title?: string; tip?: string; child
 }
 
 /** The pins and waypoints in miniature: the same lit dome as on the map. */
-const dot = "inline-block size-[9px] rounded-full shadow-dome-sm";
+const dot = "inline-block size-[9px] rounded-full shadow-dome-sm dome";
 /** The start and stop markers in miniature: the same badge as on the map and in the Plan tab. */
 const marker = cn(STOP_BADGE, "size-4 rounded-sm text-[9px]");
 

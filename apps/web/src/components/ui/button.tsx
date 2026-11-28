@@ -9,12 +9,12 @@ const buttonVariants = cva(
       variant: {
         // Raised buttons drop the 1px border: their keyline and inner edge are in the shadow, flush with the fill.
         /** The one main action of a group: a filled, domed button. */
-        default: "border-0 bg-primary text-primary-foreground shadow-raised-strong hover:bg-white active:shadow-pressed",
+        default: "border-0 bg-primary text-primary-foreground shadow-raised-strong hover:bg-white active:translate-y-px active:shadow-pressed",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         /** The everyday button: a faint fill, raised off the panel. */
         secondary:
-          "border-0 bg-secondary text-secondary-foreground shadow-raised hover:bg-[#2a2c31] active:bg-hull-2 active:shadow-pressed aria-expanded:bg-secondary aria-expanded:text-secondary-foreground aria-pressed:bg-well aria-pressed:text-signal aria-pressed:shadow-pressed",
+          "border-0 bg-secondary text-secondary-foreground shadow-raised hover:bg-white/14 active:translate-y-px active:bg-white/6 active:shadow-pressed aria-expanded:bg-secondary aria-expanded:text-secondary-foreground aria-pressed:bg-well aria-pressed:text-signal aria-pressed:shadow-pressed",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
@@ -27,7 +27,7 @@ const buttonVariants = cva(
         // No border change on hover, press or toggle: over the map a brighter edge picks up the ground's colour and
         // reads as an orange outline. State shows in the icon's brightness; keyboard focus is a plain light outline.
         glass:
-          "glass key border-glass-edge bg-clip-border text-ink-2 shadow-key hover:text-foreground active:inset-shadow-sunk aria-expanded:text-foreground focus-visible:border-glass-edge focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+          "glass key border-glass-edge bg-clip-border text-ink-2 shadow-key hover:text-foreground active:translate-y-px active:shadow-pressed aria-expanded:text-foreground focus-visible:border-glass-edge focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
       },
       size: {
         default:
@@ -41,7 +41,7 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-md in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
-        "icon-xl": "size-11 rounded-md",
+        "icon-xl": "size-11 rounded-lg",
         /** No box: for link buttons that sit in running text. */
         inline: "h-auto gap-1 p-0",
       },

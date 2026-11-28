@@ -61,7 +61,7 @@ export function MapSafety({ planVisible, onOpenPlan }: { planVisible: boolean; o
     <>
       {/* Phones and tablets: one line of the verdict rides on the map while the Plan tab, its home, is folded or on another tab. */}
       {!planVisible && <Panel className={cn("map-safety mt-2 hidden h-9 min-w-0 flex-none sheet:flex", !ok && "border-bad/55")} role="status">
-        <button type="button" className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm" onClick={onOpenPlan} title="Open plan">
+        <button type="button" className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm" onClick={onOpenPlan} title="Open plan">
         {ok ? <CheckIcon className="size-4 flex-none text-ok" aria-hidden /> : <TriangleAlertIcon className="size-4 flex-none text-bad" aria-hidden />}
         <b className="font-semibold whitespace-nowrap">{ok ? "Fits the limits" : over}</b>
         <span className="truncate text-muted-foreground">

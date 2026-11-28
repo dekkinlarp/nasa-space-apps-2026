@@ -154,7 +154,7 @@ export function ExploreTab() {
       <SiteFacts className="mb-4" />
 
       {/* The walk this site is here for, and the one coloured action in the panel. */}
-      <section className="rounded-xl bg-white/5 p-3 inset-ring inset-ring-white/10">
+      <section className="rounded-md bg-white/5 p-3 inset-ring inset-ring-white/10">
         <h2 className="m-0 text-lg leading-snug font-medium tracking-[-0.01em]">Ridge to hollow in one walk</h2>
         <p className="m-0 mt-1 text-sm text-ink-2">Curiosity drilled here but couldn't dig under the sand or climb the ridges. A crew could, in one six-hour EVA.</p>
         {more && (
@@ -235,17 +235,17 @@ export function ExploreTab() {
                 type="button"
                 aria-pressed={selected?.id === p.id}
                 className={cn(
-                  "group/place flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors coarse:py-2.5 hover:bg-white/5",
+                  "group/place flex w-full cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors coarse:py-2.5 hover:bg-white/5",
                   selected?.id === p.id && "bg-white/11 hover:bg-white/11",
                 )}
                 onClick={() => pick(p)}
               >
                 {/* The ground at the place, with its kind marked the way the map's pin marks it. */}
                 <span aria-hidden className="relative block size-8 flex-none">
-                  <span className="absolute inset-0 overflow-hidden rounded-[7px] bg-well after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-white/18">
+                  <span className="absolute inset-0 overflow-hidden rounded-sm bg-well after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-white/18">
                     {thumbs[p.id] && <img src={thumbs[p.id]!} alt="" draggable={false} className="size-full object-cover" />}
                   </span>
-                  <i className={cn("absolute -right-1 -bottom-1 size-2.5 rounded-full shadow-dome-sm", POI_DOT[p.type], p.type === "start" && "rounded-[2px]")} />
+                  <i className={cn("absolute -right-1 -bottom-1 size-2.5 rounded-full shadow-dome-sm dome", POI_DOT[p.type], p.type === "start" && "rounded-[2px]")} />
                 </span>
                 <span className="block min-w-0 flex-1">
                   <span className="block truncate font-medium">{placeName(p)}</span>

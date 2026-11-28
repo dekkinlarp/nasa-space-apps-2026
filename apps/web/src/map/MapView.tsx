@@ -20,6 +20,7 @@ import { ClickMenu } from "../components/ClickMenu";
 import { routeSlopeFeatures, routeTickFeatures } from "./routeSlope";
 import { setRenderDistance, tuneTerrain } from "./terrainPerf";
 import { MarsScaleControl } from "./scaleControl";
+import { waypointMinZooms } from "../waypointZoom";
 import { followGroundAfterEase, keepCameraAboveGround, keepMarkersOnGround } from "./cameraClearance";
 
 /**
@@ -160,6 +161,8 @@ const TERRAIN_TILT_MS = 350;
 const TERRAIN_WAIT_MS = 600;
 /** Terrain is switched on at this height (not 0, so loaded heights can be told from missing ones). */
 const TERRAIN_FLAT = 0.001;
+/** People who ask for less motion get camera moves as a cut, not a swing or a flight across the whole view. */
+const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /**
@@ -178,6 +181,7 @@ function animateTerrain(map: MLMap, exaggeration: number, camera: { pitch: numbe
   if (camera) live.stopGlide?.();
   const terrain = map.terrain;
   if (!terrain) return;
+  if (reducedMotion()) ms = 0;
   const from = { exaggeration: terrain.exaggeration, pitch: map.getPitch(), bearing: map.getBearing() };
   // Turn the short way round.
   const turn = camera ? ((camera.bearing - from.bearing + 540) % 360) - 180 : 0;
@@ -267,8 +271,9 @@ function glideTo(map: MLMap, to: { center: maplibregl.LngLat; zoom: number; pitc
   live.switching = true;
   for (const ev of INPUT) el.addEventListener(ev, stop, { passive: true });
   const t0 = performance.now();
+  if (reducedMotion()) ms = 0;
   const step = () => {
-    const k = Math.min(1, (performance.now() - t0) / ms);
+    const k = ms > 0 ? Math.min(1, (performance.now() - t0) / ms) : 1;
     const e = easeInOut(k);
     const lng = from.center.lng + (to.center.lng - from.center.lng) * e, lat = from.center.lat + (to.center.lat - from.center.lat) * e;
     map.jumpTo({
@@ -620,7 +625,7 @@ export function poiShortName(p: Poi): string {
  * Domed shapes with a dark keyline and a light ring, legible on bright and dark ground.
  */
 const POI_FILL: Record<string, string> = {
-  "drill-site": "scale-[0.82] rotate-45 rounded-[1px]! bg-poi-drill-site",
+  "drill-site": "scale-[0.82] rotate-45 rounded-[1px]! bg-poi-drill-site dome-diamond!",
   "science-target": "bg-well inset-ring-[2.5px] inset-ring-poi-science-target",
   start: "rounded-[2px]! bg-poi-start",
   viewpoint: "bg-poi-viewpoint",
@@ -628,11 +633,11 @@ const POI_FILL: Record<string, string> = {
 /** MapLibre makes markers position: absolute, which also anchors the label. */
 const POI_PIN = "poi-pin group/pin flex size-3.5 cursor-pointer items-center gap-1.5 hover:z-[100000]! [&.selected]:z-[100000]!";
 /** A pin is a small dome lit from above (shadow-dome in index.css), in the colour of its kind of place. */
-const POI_DOT = "block size-3 rounded-full shadow-dome transition-transform duration-[120ms] ease-out-quint group-[:is(:hover,.selected)]/pin:scale-120 coarse:size-4";
+const POI_DOT = "block size-3 rounded-full shadow-dome dome transition-transform duration-[120ms] ease-out-quint group-[:is(:hover,.selected)]/pin:scale-120 coarse:size-4";
 /** A place name is a plate (MAP_LABEL_BOX). In 2D it sits beside the dot (further out once the pin carries a stop
     number) and flips to the left near an edge. In 3D it stands on a post above the dot, which is the post's foot.
     Either way it hides when it would collide, and shows the full name on hover or when selected. */
-const POI_LABEL = `poi-label ${MAP_LABEL_BOX} ${MAP_LABEL_TONE.strong} pointer-events-none absolute -top-[5px] left-[19px] tracking-[0.06em] uppercase transition-[top,left,right,translate] duration-200 ease-out-quint group-[.in-plan]/pin:left-[23px] group-[.flip]/pin:right-[19px] group-[.flip]/pin:left-auto group-[.in-plan.flip]/pin:right-[23px] group-[.in-plan.flip]/pin:left-auto group-[.lbl-off:not(:hover,.selected)]/pin:invisible [.lowzoom_&]:hidden [.lowzoom_.poi-pin:hover_&]:inline-flex [.map-3d_&]:-top-[36px] [.map-3d_&]:right-auto! [.map-3d_&]:left-1/2! [.map-3d_&]:-translate-x-1/2 [.map-3d_&]:after:absolute [.map-3d_&]:after:top-full [.map-3d_&]:after:left-1/2 [.map-3d_&]:after:-ml-px [.map-3d_&]:after:map-post [.map-3d_&]:after:content-['']`;
+const POI_LABEL = `poi-label ${MAP_LABEL_BOX} ${MAP_LABEL_TONE.strong} pointer-events-none absolute -top-[4px] left-[19px] tracking-[0.06em] uppercase transition-[top,left,right,translate] duration-200 ease-out-quint group-[.in-plan]/pin:left-[23px] group-[.flip]/pin:right-[19px] group-[.flip]/pin:left-auto group-[.in-plan.flip]/pin:right-[23px] group-[.in-plan.flip]/pin:left-auto group-[.lbl-off:not(:hover,.selected)]/pin:invisible [.lowzoom_&]:hidden [.lowzoom_.poi-pin:hover_&]:inline-flex [.map-3d_&]:-top-[34px] [.map-3d_&]:right-auto! [.map-3d_&]:left-1/2! [.map-3d_&]:-translate-x-1/2 [.map-3d_&]:after:absolute [.map-3d_&]:after:top-full [.map-3d_&]:after:left-1/2 [.map-3d_&]:after:-ml-px [.map-3d_&]:after:map-post [.map-3d_&]:after:content-['']`;
 /** Stop markers carry the same badge as the stop numbers in the Plan tab's list, larger and with a keyline for the ground. */
 const STOP_MARKER = `stop-marker ${STOP_BADGE} size-[22px] cursor-grab text-[11px] coarse:size-[30px] coarse:text-base`;
 const STOP_NUMBER = `${STOP_MARKER} ${STOP_BADGE_NUMBER} shadow-[0_0_0_1px_rgba(0,0,0,0.6)]`;
@@ -871,14 +876,16 @@ export function MapView() {
       // The rover's track was measured, so it is a solid line.
       map.addLayer({ id: "track-casing", type: "line", source: "track", layout: { "line-join": "round" }, paint: { "line-color": C.casing, "line-width": 3.5, "line-opacity": 0.5 } });
       map.addLayer({ id: "track", type: "line", source: "track", layout: { "line-join": "round" }, paint: { "line-color": C.rover, "line-width": 1.25 } });
+      // Each waypoint carries the zoom from which it is drawn (`z`), so they thin out as the map zooms out.
+      const waypointZooms = waypointMinZooms(area.rover.waypoints.map((w) => w.lonLat));
       map.addSource("waypoints", {
         type: "geojson",
-        data: { type: "FeatureCollection", features: area.rover.waypoints.map((w, i) => ({ type: "Feature", properties: { i, sol: w.sol }, geometry: { type: "Point", coordinates: w.lonLat } })) },
+        data: { type: "FeatureCollection", features: area.rover.waypoints.map((w, i) => ({ type: "Feature", properties: { i, sol: w.sol, z: waypointZooms[i] }, geometry: { type: "Point", coordinates: w.lonLat } })) },
       });
       // Waypoints are domes like the place pins: an image, standing up to the viewer, growing as the map zooms in.
       const dome = domeImage(C.rover, C.casing);
       if (dome && !map.hasImage(DOME_IMG)) map.addImage(DOME_IMG, dome, { pixelRatio: 2 });
-      map.addLayer({ id: "waypoints", type: "symbol", source: "waypoints", layout: { "icon-image": DOME_IMG, "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.45, 18, 1], "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-pitch-alignment": "viewport" } });
+      map.addLayer({ id: "waypoints", type: "symbol", source: "waypoints", filter: ["<=", ["get", "z"], ["zoom"]], layout: { "icon-image": DOME_IMG, "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.45, 18, 1], "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-pitch-alignment": "viewport" } });
 
       map.addSource("routes", { type: "geojson", data: EMPTY_FC });
       // The routes not chosen: grey hairlines on a thin casing. The one pointed at in the route table is brightened (see hoverProfile).

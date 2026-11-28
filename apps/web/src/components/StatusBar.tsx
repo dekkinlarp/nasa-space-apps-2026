@@ -127,7 +127,7 @@ export function StatusBar({ inSheet = false }: { inSheet?: boolean }) {
   // In the sheet it is a row of the sheet, not a surface of its own.
   if (inSheet)
     return (
-      <div className={cn(row, "pointer-events-auto h-(--foot) border-t pr-[max(var(--gutter),env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] pl-[max(var(--gutter),env(safe-area-inset-left))]")}>
+      <div className={cn(row, "pointer-events-auto h-(--foot) border-t in-[.sheet-closed]:hidden pr-[max(var(--gutter),env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] pl-[max(var(--gutter),env(safe-area-inset-left))]")}>
         {content}
       </div>
     );
